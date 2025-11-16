@@ -1,0 +1,42 @@
+# SSH配置示例 - 用于香橙派PX4开发
+# 将此配置复制到 ~/.ssh/config 文件中
+# 然后修改IP地址、用户名等信息
+
+# 香橙派PX4开发配置
+Host orangepi-px4
+    HostName 192.168.1.100      # 替换为你的香橙派IP地址
+    Port 22
+    User orangepi                # 替换为你的香橙派用户名
+    IdentityFile ~/.ssh/id_rsa
+    ForwardAgent yes             # 转发SSH密钥
+    ForwardX11 yes              # 转发X11显示
+    ServerAliveInterval 60      # 保持连接活跃
+    ServerAliveCountMax 3       # 重试次数
+    Compression yes             # 启用压缩
+    ControlMaster auto          # 连接复用
+    ControlPath /tmp/%r@%h:%p
+    ControlPersist 1h           # 连接保持1小时
+
+# 如果有多台香橙派设备，可以添加更多配置
+Host orangepi-px4-2
+    HostName 192.168.1.101
+    Port 22
+    User orangepi
+    IdentityFile ~/.ssh/id_rsa
+    ForwardAgent yes
+    ForwardX11 yes
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    Compression yes
+    ControlMaster auto
+    ControlPath /tmp/%r@%h:%p
+    ControlPersist 1h
+
+# 局域网PX4仿真服务器
+Host px4-sim-server
+    HostName 192.168.1.200
+    Port 22
+    User px4user
+    IdentityFile ~/.ssh/id_rsa
+    ForwardAgent yes
+    ForwardX11 yes

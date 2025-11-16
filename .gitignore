@@ -1,0 +1,69 @@
+# 编译输出
+build/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+*.dylib
+*.dll
+
+# PX4构建文件
+*.px4
+build_*/
+external/
+
+# Gazebo临时文件
+*.log
+*.world
+*.sdf
+
+# Docker相关
+.docker/
+docker/.env
+
+# Python缓存
+.pytest_cache/
+.coverage
+*.egg-info/
+dist/
+
+# 虚拟环境
+venv/
+env/
+ENV/
+
+# 编辑器
+tags/
+TAGS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 临时文件
+tmp/
+temp/
+logs/
+*.tmp
+
+# 备份文件
+*.backup
+*.bak
+
+# 包含的敏感文件
+.env
+.env.*
+*.key
+*.pem
+
+# QGroundControl
+qgc-log.txt
+
+# SSH密钥（只排除生成的私钥）
+generated_keys/

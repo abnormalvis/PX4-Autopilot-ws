@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  px4-simulation:
+    build: .
+    image: px4-simulation:latest
+    container_name: px4-simulation
+    hostname: px4-sim-host
+    # 权限设置
+    privileged: true
+    # 启用用户命名空间重新映射
+    userns_mode: host
+    # 网络配置
+    network_mode: host
+    ## 端口映射
+    #ports:
+    #  - "14556:14556/udp"
+    #  - "14557:14557/udp"
+    #  - "4560:4560/tcp"
+    #  - "5760:5760/tcp"
+    #  - "5762:5762/tcp"
+    # 环境变量
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - BASH_ENV=/workspace/.env
+    # X11转发
+    volumes:
+      # X11 socket
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # xauth
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      # PX4源码 (绑定挂载)
+      - ${HOME}/PX4-Autopilot:/workspace/PX4-Autopilot:rw
+      # 本地工作目录
+      - ./workspace:/workspace/local:rw
+      # 环境变量文件
+      - ./.env:/workspace/.env:ro
+    # 设备权限
+    devices:
+      - /dev/dri:/dev/dri  # GPU设备
+      - /dev/snd:/dev/snd  # 音频设备
+    # 限制资源使用
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 2G
+    # 重启策略
+    restart: unless-stopped
+    # 交互式模式
+    stdin_open: true
+    tty: true
+    # 启动命令
+    command: ["/bin/bash"]
+
+  # QGroundControl服务（可选）
+  qgroundcontrol:
+    image: qgroundcontrol:latest
+    container_name: qgroundcontrol
+    # 网络配置
+    network_mode: host
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      - ${HOME}/.config/QGroundControl.org:/root/.config/QGroundControl.org:rw
+    devices:
+      - /dev/dri:/dev/dri
+    depends_on:
+      - px4-simulation
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    profiles:
+      - with-qgc  # 需要使用 --profile with-qgc 启动
+
+networks:
+  px4-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  px4-data:
+    driver: local
+  qgc-config:
+    driver: local
